@@ -15,15 +15,13 @@
                         <field name="available_vehicle_lot_ids" column_invisible="1"/>
                         <field
                             name="lot_id"
-                            domain="[('id', 'in', available_vehicle_lot_ids)]"
-                            context="{'assign_plate_exclude': parent.taken_vehicle_lot_ids, 'assign_plate_keep': lot_id}"/>
+                            context="{'assign_vehicle_move_line_id': parent.move_line_id, 'assign_plate_exclude': parent.taken_vehicle_lot_ids, 'assign_plate_keep': lot_id}"/>
                         <field name="product_id" readonly="1"/>
                         <field name="motor_serial" readonly="1"/>
                         <field name="available_plate_ids" column_invisible="1"/>
                         <field
                             name="plate_lot_id"
-                            domain="[('id', 'in', available_plate_ids)]"
-                            context="{'assign_plate_exclude': parent.taken_plate_ids, 'assign_plate_keep': plate_lot_id}"/>
+                            context="{'assign_plate_move_line_id': parent.move_line_id, 'assign_plate_exclude': parent.taken_plate_ids, 'assign_plate_keep': plate_lot_id}"/>
                     </list>
                 </field>
                 <footer>

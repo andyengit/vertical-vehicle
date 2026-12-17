@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 
 
 class StockLot(models.Model):
@@ -51,6 +52,35 @@ class StockLot(models.Model):
                 lambda plate: not plate.company_id or plate.company_id == self.company_id
             )
         return plates.filtered(lambda plate: not (plate.vehicle_lot_ids - self))
+
+    def _get_context_move_line(self, key):
+        value = self.env.context.get(key)
+        if isinstance(value, (list, tuple)):
+            value = value[0] if value else False
+        if isinstance(value, dict):
+            value = value.get("id")
+        try:
+            line_id = int(value)
+        except (TypeError, ValueError):
+            return self.env["account.move.line"]
+        return self.env["account.move.line"].browse(line_id).exists()
+
+    @api.model
+    def name_search(self, name="", args=None, operator="ilike", limit=100):
+        args = list(args or [])
+        move_line = self._get_context_move_line("assign_vehicle_move_line_id")
+        if move_line:
+            args = expression.AND(
+                [args, [("id", "in", move_line._get_selectable_vehicle_lots().ids)]]
+            )
+        move_line = self._get_context_move_line("assign_plate_move_line_id")
+        if move_line:
+            args = expression.AND(
+                [args, [("id", "in", move_line._get_selectable_plate_lots().ids)]]
+            )
+        return super().name_search(
+            name=name, args=args, operator=operator, limit=limit
+        )
 
     def _search(self, domain, offset=0, limit=None, order=None):
         exclude = self.env.context.get("assign_plate_exclude")

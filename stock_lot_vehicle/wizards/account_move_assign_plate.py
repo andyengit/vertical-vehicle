@@ -90,7 +90,7 @@ class AccountMoveAssignPlateLine(models.TransientModel):
     plate_lot_id = fields.Many2one(
         "stock.lot",
         string="Matrícula",
-        domain="[('id', 'in', available_plate_ids)]",
+        domain="[('product_id.is_plate', '=', True)]",
     )
     available_vehicle_lot_ids = fields.Many2many(
         "stock.lot",

@@ -59,7 +59,7 @@ class AccountMoveLine(models.Model):
     def _get_dispatched_vehicle_lots(self):
         self.ensure_one()
         return self.sale_line_ids.move_ids.move_line_ids.filtered(
-            lambda move_line: move_line.state == "done"
+            lambda move_line: move_line.state not in ("draft", "cancel")
             and move_line.lot_id
             and move_line.product_id.is_vehicle
             and move_line.product_id == self.product_id
@@ -82,7 +82,7 @@ class AccountMoveLine(models.Model):
             | self.plate_line_ids.sale_line_ids
         )
         lots = sale_lines.move_ids.move_line_ids.filtered(
-            lambda move_line: move_line.state == "done"
+            lambda move_line: move_line.state not in ("draft", "cancel")
             and move_line.lot_id
             and move_line.product_id.is_plate
         ).lot_id

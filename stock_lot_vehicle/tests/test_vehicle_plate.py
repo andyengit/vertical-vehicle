@@ -133,7 +133,6 @@ class TestVehiclePlateInvoice(AccountTestInvoicingCommon):
                 ],
             }
         )
-        order.action_confirm()
         invoice_vals = order._prepare_invoice()
         invoice_vals["invoice_line_ids"] = [
             Command.create(line._prepare_invoice_line(sequence=index))
@@ -322,6 +321,20 @@ class TestVehiclePlateInvoice(AccountTestInvoicingCommon):
         self.assertNotIn(other_vehicle_lot, wizard.line_ids.available_vehicle_lot_ids)
         self.assertEqual(wizard.line_ids.available_plate_ids, dispatched_plate)
         self.assertNotIn(other_plate, wizard.line_ids.available_plate_ids)
+        lot_ids = [
+            option[0]
+            for option in self.env["stock.lot"]
+            .with_context(assign_vehicle_move_line_id=vehicle_line.id)
+            .name_search(name="", operator="ilike", limit=10)
+        ]
+        self.assertEqual(lot_ids, [vehicle_lot.id])
+        plate_ids = [
+            option[0]
+            for option in self.env["stock.lot"]
+            .with_context(assign_plate_move_line_id=vehicle_line.id)
+            .name_search(name="", operator="ilike", limit=10)
+        ]
+        self.assertEqual(plate_ids, [dispatched_plate.id])
 
     def test_wizard_allows_selecting_lot_and_shows_motor_serial(self):
         invoice = self.env["account.move"].create(
