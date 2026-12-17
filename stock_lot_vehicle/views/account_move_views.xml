@@ -7,12 +7,24 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
                 <field name="product_is_vehicle" column_invisible="1"/>
+                <field name="selectable_vehicle_lot_ids" column_invisible="1"/>
+                <field name="selectable_plate_lot_ids" column_invisible="1"/>
                 <button
                     name="action_assign_vehicle_plates"
                     type="object"
-                    string="Asignar matrículas"
+                    string="Asignar vehículo"
                     class="btn-link"
                     invisible="not product_is_vehicle"/>
+                <field
+                    name="vehicle_lot_id"
+                    optional="show"
+                    readonly="not product_is_vehicle"
+                    domain="[('id', 'in', selectable_vehicle_lot_ids)]"/>
+                <field
+                    name="plate_lot_id"
+                    optional="show"
+                    readonly="not product_is_vehicle"
+                    domain="[('id', 'in', selectable_plate_lot_ids), ('id', '!=', vehicle_lot_id)]"/>
             </xpath>
         </field>
     </record>

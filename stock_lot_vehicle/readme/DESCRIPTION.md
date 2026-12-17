@@ -1,1 +1,1 @@
-El serial de chasis es el nombre del lote. Si el producto es de vehículo, el serial de motor es obligatorio al crear o elegir el lote. La matrícula es otro lote.
+El serial de chasis es el nombre del lote. Si el producto es de vehículo, el serial de motor es obligatorio al crear o elegir el lote. La matrícula es otro lote. Un producto de vehículo puede configurar su producto de matrícula para agregarlo automáticamente al pedido de venta y facturación.

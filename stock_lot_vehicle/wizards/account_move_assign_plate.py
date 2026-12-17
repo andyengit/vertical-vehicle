@@ -4,7 +4,7 @@ from odoo.exceptions import UserError
 
 class AccountMoveAssignPlate(models.TransientModel):
     _name = "account.move.assign.plate"
-    _description = "Asignar matrícula por lote"
+    _description = "Asignar vehículo"
 
     move_line_id = fields.Many2one("account.move.line", required=True)
     line_ids = fields.One2many(
@@ -13,12 +13,20 @@ class AccountMoveAssignPlate(models.TransientModel):
         string="Lotes",
     )
     taken_plate_ids = fields.Char(compute="_compute_taken_plate_ids")
+    taken_vehicle_lot_ids = fields.Char(compute="_compute_taken_vehicle_lot_ids")
 
     @api.depends("line_ids.plate_lot_id")
     def _compute_taken_plate_ids(self):
         for wizard in self:
             wizard.taken_plate_ids = ",".join(
                 str(plate_id) for plate_id in wizard.line_ids.plate_lot_id.ids if plate_id
+            )
+
+    @api.depends("line_ids.lot_id")
+    def _compute_taken_vehicle_lot_ids(self):
+        for wizard in self:
+            wizard.taken_vehicle_lot_ids = ",".join(
+                str(lot_id) for lot_id in wizard.line_ids.lot_id.ids if lot_id
             )
 
     @api.model
@@ -34,6 +42,16 @@ class AccountMoveAssignPlate(models.TransientModel):
 
     def action_assign(self):
         self.ensure_one()
+        move_line = self.move_line_id
+        selectable_lots = move_line._get_selectable_vehicle_lots()
+        if len(self.line_ids.lot_id) != len(self.line_ids):
+            raise UserError(_("Debe indicar el lote de cada vehículo."))
+        if len(set(self.line_ids.lot_id.ids)) != len(self.line_ids):
+            raise UserError(_("Un lote de vehículo solo puede asignarse una vez."))
+        if selectable_lots and not (self.line_ids.lot_id <= selectable_lots):
+            raise UserError(
+                _("Hay lotes seleccionados que no están disponibles para esta línea.")
+            )
         chosen = self.line_ids.filtered("plate_lot_id")
         if len(chosen.plate_lot_id) != len(chosen):
             raise UserError(_("Una matrícula solo puede asignarse a un lote."))
@@ -48,7 +66,12 @@ class AccountMoveAssignPlate(models.TransientModel):
                     )
                 )
             line.lot_id.plate_lot_id = line.plate_lot_id
-        self.move_line_id._apply_vehicle_description()
+        if len(self.line_ids) == 1:
+            move_line.vehicle_lot_id = self.line_ids.lot_id
+            move_line.plate_lot_id = self.line_ids.plate_lot_id
+        elif move_line.vehicle_lot_id:
+            move_line.plate_lot_id = move_line.vehicle_lot_id.plate_lot_id
+        move_line._link_invoice_plate_lines()
         return {"type": "ir.actions.act_window_close"}
 
 
@@ -68,6 +91,13 @@ class AccountMoveAssignPlateLine(models.TransientModel):
         "stock.lot",
         string="Matrícula",
         domain="[('id', 'in', available_plate_ids)]",
+    )
+    available_vehicle_lot_ids = fields.Many2many(
+        "stock.lot",
+        "account_move_assign_plate_line_available_vehicle_rel",
+        "wizard_line_id",
+        "available_vehicle_lot_id",
+        string="Lotes de vehículo disponibles",
     )
     available_plate_ids = fields.Many2many(
         "stock.lot",

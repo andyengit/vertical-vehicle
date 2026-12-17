@@ -36,12 +36,16 @@ class StockLot(models.Model):
 
     def _available_plate_lots(self):
         self.ensure_one()
-        plates = self.env["stock.lot"].search(
-            [
-                ("product_id.is_plate", "=", True),
-                ("id", "!=", self.id or 0),
-            ]
+        domain = [
+            ("product_id.is_plate", "=", True),
+            ("id", "!=", self.id or 0),
+        ]
+        plate_product = (
+            self.product_id.plate_product_id if self.product_id.is_vehicle else False
         )
+        if plate_product:
+            domain.append(("product_id", "=", plate_product.id))
+        plates = self.env["stock.lot"].search(domain)
         if self.company_id:
             plates = plates.filtered(
                 lambda plate: not plate.company_id or plate.company_id == self.company_id
@@ -82,6 +86,24 @@ class StockLot(models.Model):
             if lot.plate_lot_id and not lot.plate_lot_id.product_id.is_plate:
                 raise ValidationError(
                     _("La matrícula tiene que ser un lote de un producto matrícula.")
+                )
+            plate_product = (
+                lot.product_id.plate_product_id
+                if lot.product_id.is_vehicle
+                else False
+            )
+            if (
+                lot.plate_lot_id
+                and plate_product
+                and lot.plate_lot_id.product_id != plate_product
+            ):
+                raise ValidationError(
+                    _(
+                        "La matrícula %(plate)s no pertenece al producto de "
+                        "matrícula configurado en %(product)s.",
+                        plate=lot.plate_lot_id.display_name,
+                        product=lot.product_id.display_name,
+                    )
                 )
 
     @api.constrains("motor_serial", "product_id")

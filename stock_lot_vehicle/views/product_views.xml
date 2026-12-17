@@ -15,6 +15,13 @@
                     <label for="is_plate" string="Matrícula"/>
                 </span>
             </xpath>
+            <xpath expr="//group[@name='group_general']" position="inside">
+                <field
+                    name="plate_product_id"
+                    domain="[('is_plate', '=', True)]"
+                    invisible="not is_vehicle"
+                />
+            </xpath>
         </field>
     </record>
 </odoo>

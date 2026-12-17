@@ -37,23 +37,6 @@ class TestStockLotVehicle(TransactionCase):
             }
         )
         self.assertEqual(vehicle.plate_lot_id, plate)
-        description = self.env["account.move.line"].new(
-            {
-                "product_id": self.product.id,
-                "vehicle_lot_id": vehicle.id,
-                "plate_lot_id": plate.id,
-                "display_type": "product",
-            }
-        )._get_vehicle_description()
-        lines = description.split("\n")
-        self.assertEqual(
-            [column.strip() for column in lines[0].split("|")],
-            ["SERIAL CHASIS", "SERIAL MOTOR", "MATRICULA"],
-        )
-        self.assertEqual(
-            [column.strip() for column in lines[1].split("|")],
-            ["CHASIS-1", "MOTOR-9", "AA123BB"],
-        )
         self.assertIn(vehicle, plate.vehicle_lot_ids)
         self.assertIn("MOTOR-9", vehicle.display_name)
 

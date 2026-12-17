@@ -1,1 +1,1 @@
-El serial de chasis ya es el nombre del lote. El motor se anota en el mismo lote y la matrícula se gestiona como un lote propio.
+El serial de chasis ya es el nombre del lote. El motor se anota en el mismo lote y la matrícula se gestiona como un lote propio. El producto de vehículo puede configurar su producto de matrícula para agregar automáticamente la línea de matrícula en el pedido de venta, sincronizada con la cantidad.
